@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buscaminas Matemático</title>
+<style>
+body{font-family:Arial,sans-serif;text-align:center;background:#1f1f1f;color:white}
+h1{color:#ffd700}
+#board{display:grid;grid-template-columns:repeat(10,35px);gap:2px;justify-content:center;margin:20px auto}
+.cell{width:35px;height:35px;border:none;background:#666;color:white;font-weight:bold}
+.open{background:#ddd;color:black}
+button{cursor:pointer}
+#restart{padding:10px 20px;margin:10px}
+</style>
+</head>
+<body>
+<h1>Buscaminas Matemático</h1>
+<p><b>Integrantes:</b> David, John, Hernán y Galvis</p>
+<button id="restart" onclick="init()">Reiniciar Juego</button>
+<h3>Minas restantes: <span id="mines">15</span></h3>
+<div id="board"></div>
+
+<script>
+const SIZE=10, MINES=15;
+let mines=new Set();
+
+function init(){
+ document.getElementById('mines').textContent=MINES;
+ mines.clear();
+ while(mines.size<MINES) mines.add(Math.floor(Math.random()*(SIZE*SIZE)));
+ const board=document.getElementById('board');
+ board.innerHTML='';
+
+ for(let i=0;i<SIZE*SIZE;i++){
+   const b=document.createElement('button');
+   b.className='cell';
+   b.oncontextmenu=(e)=>{
+      e.preventDefault();
+      b.textContent=b.textContent==='🚩'?'':'🚩';
+   };
+   b.onclick=()=>openCell(i,b);
+   board.appendChild(b);
+ }
+}
+
+function countAdj(i){
+ let r=Math.floor(i/SIZE), c=i%SIZE, n=0;
+ for(let dr=-1;dr<=1;dr++){
+  for(let dc=-1;dc<=1;dc++){
+   if(dr===0&&dc===0) continue;
+   let nr=r+dr,nc=c+dc;
+   if(nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE){
+     if(mines.has(nr*SIZE+nc)) n++;
+   }
+  }
+ }
+ return n;
+}
+
+function openCell(i,b){
+ if(b.classList.contains('open') || b.textContent==='🚩') return;
+
+ b.classList.add('open');
+
+ if(mines.has(i)){
+   b.textContent='💣';
+   alert('¡Perdiste! Encontraste una mina.');
+   revealAll();
+   return;
+ }
+
+ let n=countAdj(i);
+ b.textContent=n===0?'':n;
+
+ if(n===0){
+   let r=Math.floor(i/SIZE), c=i%SIZE;
+   for(let dr=-1;dr<=1;dr++){
+    for(let dc=-1;dc<=1;dc++){
+      let nr=r+dr,nc=c+dc;
+      if(nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE){
+        let idx=nr*SIZE+nc;
+        openCell(idx, document.getElementById('board').children[idx]);
+      }
+    }
+   }
+ }
+}
+
+function revealAll(){
+ const cells=document.getElementById('board').children;
+ mines.forEach(i=>cells[i].textContent='💣');
+}
+
+init();
+</script>
+</body>
+</html>
